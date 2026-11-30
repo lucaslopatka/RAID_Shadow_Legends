@@ -1,0 +1,67 @@
+:root { --navy: #1b2a4a; --slate: #5b6b82; --coral: #e8604c; --tint: #f4f6f9; --line: #dde3ec; }
+@page { size: A4; margin: 13mm 14mm 14mm;
+        @bottom-right { content: counter(page); font: 8pt Helvetica, Arial, sans-serif; color: #5b6b82; } }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 9.8pt; line-height: 1.5; color: #222b3a; }
+p { margin: 0 0 7pt; }
+a { color: var(--navy); }
+code { font-family: Menlo, monospace; font-size: 8.4pt; background: var(--tint); padding: 0 2pt; border-radius: 2pt; }
+
+/* pagination: each .page starts a new sheet, blocks are never split */
+.page { break-before: page; }
+.page:first-of-type { break-before: auto; }
+section, figure, table, .callout, .cards, .story, .keep, li, tr { break-inside: avoid; }
+h2, h3, .kicker { break-after: avoid; }
+p { orphans: 3; widows: 3; }
+
+header { background: var(--navy); color: #fff; padding: 20pt 22pt 18pt; border-radius: 8pt; border-bottom: 5pt solid var(--coral); }
+header h1 { font-size: 23pt; line-height: 1.2; margin: 3pt 0 7pt; }
+header .sub { font-size: 11pt; color: #d5ddeb; margin: 0 0 12pt; }
+header .meta { font-size: 9.5pt; margin: 0 0 8pt; }
+header a { color: #fff; }
+header .tag { font-size: 8pt; letter-spacing: 1.5pt; text-transform: uppercase; color: #ffb4a8; }
+.links { font-size: 8.4pt; border-top: 1px solid #40527a; padding-top: 8pt; }
+.links a { display: inline-block; margin: 0 9pt 2pt 0; }
+.disclaimer { font-size: 8.2pt; color: var(--slate); margin-top: 6pt; }
+
+.kicker { color: var(--coral); font-weight: 700; font-size: 8pt; letter-spacing: 1.5pt; text-transform: uppercase; margin: 12pt 0 0; }
+.page > .kicker:first-child { margin-top: 0; }
+h2 { color: var(--navy); font-size: 16pt; line-height: 1.25; margin: 1pt 0 8pt; }
+h3 { color: var(--navy); font-size: 11.2pt; margin: 11pt 0 4pt; }
+
+.question { border-left: 4pt solid var(--coral); background: var(--tint); padding: 10pt 14pt; font-size: 13pt; line-height: 1.4; color: var(--navy); font-weight: 600; margin: 9pt 0 11pt; }
+
+.cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7pt; margin: 8pt 0 10pt; }
+.card { background: var(--tint); border-top: 3pt solid var(--navy); border-radius: 5pt; padding: 8pt 9pt; }
+.card.hot { border-top-color: var(--coral); }
+.card b { display: block; font-size: 18pt; color: var(--navy); line-height: 1.2; }
+.card.hot b { color: var(--coral); }
+.card span { font-size: 8pt; color: var(--slate); line-height: 1.35; display: block; }
+
+table { width: 100%; border-collapse: collapse; font-size: 8.7pt; line-height: 1.38; margin: 6pt 0 10pt; }
+th { background: var(--navy); color: #fff; text-align: left; padding: 4pt 7pt; font-weight: 600; }
+td { padding: 3.6pt 7pt; border-bottom: 1px solid var(--line); vertical-align: top; }
+tbody tr:nth-child(even) td { background: var(--tint); }
+tbody tr.hot td { background: #fdece9; }
+
+figure { margin: 6pt 0 0; }
+figure img { display: block; width: 100%; }
+.callout { border: 1px solid #f3c1b9; border-left: 4pt solid var(--coral); background: #fef6f4; border-radius: 4pt; padding: 6pt 11pt; margin: 5pt 0 10pt; }
+.callout b.label { display: block; color: var(--coral); font-size: 7.6pt; letter-spacing: 1.2pt; text-transform: uppercase; }
+.callout p { margin: 0; }
+.story { border: 1px solid var(--line); border-left: 4pt solid var(--navy); border-radius: 4pt; padding: 7pt 11pt; margin: 8pt 0; }
+.story p:last-child { margin: 0; }
+.next { color: var(--slate); font-style: italic; border-top: 1px solid var(--line); padding-top: 6pt; margin-top: 8pt; }
+ul { margin: 0 0 7pt; padding-left: 15pt; }
+li { margin-bottom: 2.5pt; }
+table.phases td { font-size: 8.5pt; }
+table.phases a { text-decoration: none; }
+.cell-list { margin: 0; padding-left: 12pt; }
+.cell-list li { margin: 0; }
+.funnel { display: grid; grid-template-columns: 1fr 1.15fr 1fr 1.15fr 1fr; gap: 6pt; align-items: stretch; margin: 8pt 0 10pt; break-inside: avoid; }
+.funnel .step { display: flex; flex-direction: column; justify-content: center; padding: 4pt 6pt; border-left: 2pt dashed #c3ccda; }
+.funnel .step b { color: var(--slate); font-size: 12pt; }
+.funnel .step span { font-size: 7.8pt; color: var(--slate); line-height: 1.35; }
+.story ul { margin: 2pt 0 0; }
+.recs td { font-size: 8.4pt; }
+.recs td em { color: var(--slate); }

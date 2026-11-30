@@ -1,0 +1,15 @@
+.claude/
+.venv/
+.DS_Store
+.ipynb_checkpoints/
+project_instructions.md
+.Rhistory
+
+# Review text is not published (personal-data rule in CLAUDE.md).
+# Recreate these files by running notebooks 01-03.
+data/raw/google_play_reviews_raw.csv
+data/raw/app_store_reviews_raw.csv
+data/processed/reviews_clean.csv
+data/processed/reviews_patches.csv
+CLAUDE.local.md
+SKILLS.md

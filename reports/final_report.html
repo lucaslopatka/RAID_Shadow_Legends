@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RAID: Shadow Legends - Which Updates Make Players Angry?</title>
+<link rel="stylesheet" href="report.css">
+</head>
+<body>
+
+<div class="page">
+<header>
+  <div class="tag">Data science portfolio project</div>
+  <h1>RAID: Shadow Legends<br>Which updates make players angry?</h1>
+  <p class="sub">An investigation of public app-store reviews, January 2025 to November 2026</p>
+  <p class="meta"><strong>Lucas Eitan Lopatka</strong> &nbsp;|&nbsp; 30 November 2026 &nbsp;|&nbsp;
+    <a href="https://github.com/lucaslopatka/RAID_Shadow_Legends">github.com/lucaslopatka/RAID_Shadow_Legends</a></p>
+  <div class="links">Notebooks:<br>
+    <a href="https://github.com/lucaslopatka/RAID_Shadow_Legends/blob/main/notebooks/01_data_ingestion.ipynb">01 Data ingestion</a>
+    <a href="https://github.com/lucaslopatka/RAID_Shadow_Legends/blob/main/notebooks/02_data_cleaning.ipynb">02 Data cleaning</a>
+    <a href="https://github.com/lucaslopatka/RAID_Shadow_Legends/blob/main/notebooks/03_etl.ipynb">03 ETL</a>
+    <a href="https://github.com/lucaslopatka/RAID_Shadow_Legends/blob/main/notebooks/04_eda.ipynb">04 EDA</a>
+    <a href="https://github.com/lucaslopatka/RAID_Shadow_Legends/blob/main/notebooks/05_modeling.ipynb">05 Modeling</a>
+    <a href="https://github.com/lucaslopatka/RAID_Shadow_Legends/blob/main/notebooks/06_visualization_and_report.ipynb">06 Visualization and report</a>
+  </div>
+</header>
+<div class="disclaimer">Independent project built with public data. Not affiliated with or endorsed by Plarium.</div>
+
+<div class="kicker">1. The business problem</div>
+<h2>A new update every few weeks, and some are followed by angry reviews</h2>
+<p><strong>RAID: Shadow Legends</strong> is a collection RPG (role-playing game) made by Plarium. It receives a new content patch every few weeks: 27 of them in the 23 months I studied. Each update changes something players care about: champion strength, new bosses and game modes, store offers, or bug fixes.</p>
+<p>A wave of 1-2 star reviews matters. It can lower the store rating, which new players see before they install. It can also be an early warning that current players are unhappy and may leave. I did not measure store visibility or retention here. I measured the reviews themselves.</p>
+<p>For a Product or LiveOps team (the team that runs the live game), the useful question is not <em>whether</em> players complain. It is:</p>
+<div class="question">Which types of updates trigger spikes in negative reviews, and what is driving them?</div>
+<h3>How I built the project</h3>
+<table class="phases">
+<thead><tr><th style="width:27%">Phase (notebook)</th><th>What I did</th><th style="width:13%">In this report</th></tr></thead>
+<tbody>
+<tr><td><a href="https://github.com/lucaslopatka/RAID_Shadow_Legends/blob/main/notebooks/01_data_ingestion.ipynb"><strong>1. Data ingestion</strong></a></td><td>Scraped 50,000 Google Play reviews and the latest 500 App Store reviews. Kept no reviewer names.</td><td><a href="#s2">Section 2</a></td></tr>
+<tr><td><a href="https://github.com/lucaslopatka/RAID_Shadow_Legends/blob/main/notebooks/02_data_cleaning.ipynb"><strong>2. Data cleaning</strong></a></td><td>Combined both stores, shortened versions to two parts, and flagged duplicates, blank or one-word texts and edited reviews. Dropped no rows.</td><td><a href="#s2">Section 2</a></td></tr>
+<tr><td><a href="https://github.com/lucaslopatka/RAID_Shadow_Legends/blob/main/notebooks/03_etl.ipynb"><strong>3. Data preparation (ETL)</strong></a></td><td>Mapped 36 store versions to 27 content patches, joined reviews by version or date, and kept the 9,252 reviews of the 0-14 day windows.</td><td><a href="#s2">Section 2</a></td></tr>
+<tr><td><a href="https://github.com/lucaslopatka/RAID_Shadow_Legends/blob/main/notebooks/04_eda.ipynb"><strong>4. Exploratory analysis (EDA)</strong></a></td><td>Checked class balance, defined the All and Core baselines, found three spike patches and checked overlap between labels (VIF).</td><td><a href="#s3">Section 3</a></td></tr>
+<tr><td><a href="https://github.com/lucaslopatka/RAID_Shadow_Legends/blob/main/notebooks/05_modeling.ipynb"><strong>5. Modeling</strong></a></td><td><ul class="cell-list"><li><strong>Model 1:</strong> clustered logistic regression, with two sensitivity checks.</li><li><strong>Model 2:</strong> TF-IDF on the negative reviews of the three spikes.</li></ul></td><td><a href="#s4">Sections 4-5</a></td></tr>
+<tr><td><a href="https://github.com/lucaslopatka/RAID_Shadow_Legends/blob/main/notebooks/06_visualization_and_report.ipynb"><strong>6. Data visualization and report</strong></a></td><td>Built the final charts and this report, and turned the results into recommendations.</td><td><a href="#s6">Section 6</a></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="page">
+<div class="kicker" id="s2">2. Building the dataset</div>
+<h2>From 50,500 raw reviews to 9,252 comparable ones</h2>
+<div class="funnel">
+  <div class="card"><b>50,500</b><span>reviews scraped: 50,000 Google Play and 500 App Store</span></div>
+  <div class="step"><b>&minus; 31,706</b><span>outside the study: older app versions (27,441) or no version and dated before 2025 (4,265)</span></div>
+  <div class="card"><b>18,794</b><span>reviews linked to one of the 27 study patches</span></div>
+  <div class="step"><b>&minus; 9,542</b><span>written after day +14, or after the next patch came out</span></div>
+  <div class="card hot"><b>9,252</b><span>comparable in-window reviews; 2,156 negative (23.3%)</span></div>
+</div>
+<h3>Collection and cleaning</h3>
+<p>I collected Google Play reviews with a scraper, and App Store reviews from Apple's public feed, which only returns the latest 500. I did not keep reviewer names. I labeled each patch from its patch notes <em>before</em> looking at the reviews: champion rebalance, new game mode, monetization offer (something players can pay for) and major bug fix. One patch can have several labels.</p>
+<table>
+<thead><tr><th>Problem in the data</th><th>What I found</th><th>My decision</th></tr></thead>
+<tbody>
+<tr><td>36 store versions, fewer real updates</td><td>9 versions are technical rebuilds with no notes of their own</td><td>Map them to 27 content patches</td></tr>
+<tr><td>Duplicates</td><td>0 duplicate review IDs; 11,937 repeated short texts such as "good game"</td><td>Keep them: they are different reviews</td></tr>
+<tr><td>Edited reviews (Google Play shows the last edit)</td><td>1,497 dated more than 60 days after their version appeared</td><td>Count them; none falls inside a post-patch window</td></tr>
+<tr><td>Time zones</td><td>Google Play times are in Israel time, App Store times in UTC</td><td>Report as a limitation (not converted)</td></tr>
+<tr><td>Short or foreign-looking text</td><td>Language detection fails on short English</td><td>No language filter; text analysis needs 3+ words</td></tr>
+</tbody>
+</table>
+<p>Each review joins to a patch by app version, or by date if the version is missing. It counts if it was written <strong>0 to 14 days</strong> after the patch started, or until the next patch.</p>
+<h3>A surprise: reviews without a version</h3>
+<div class="story"><p>Android reviews with no app version are <strong>51.4% negative</strong>, against 17.5% for Android reviews with a version. They are 14% of the 9,252 reviews. A possible reason is that these players had already uninstalled the game when they wrote, but the data cannot prove it. I kept them and marked them with a control variable (<code>is_date_joined</code>).</p></div>
+<h3>Two baselines</h3>
+<p>A <strong>baseline</strong> is the internal historical average negative review rate of RAID: Shadow Legends in this sample, over all post-patch windows of the study. It is not an industry or competitor benchmark.</p>
+<table>
+<thead><tr><th>Group</th><th>Which reviews</th><th>Reviews</th><th>Baseline</th></tr></thead>
+<tbody>
+<tr><td><strong>All</strong></td><td>Every review in a post-patch window</td><td>9,252</td><td><strong>23.3%</strong></td></tr>
+<tr class="hot"><td><strong>Core</strong></td><td>Android reviews matched by app version</td><td>7,576</td><td><strong>17.5%</strong></td></tr>
+</tbody>
+</table>
+<p><strong>Why Core is needed for a fair comparison.</strong> iOS reviews only start at patch 11.60 and are much more negative (44.1%). With All, recent patches would look worse just because the mix of reviews changed. Core also leaves out the reviews with no version. So all 27 patches are compared on the same type of review.</p>
+</div>
+
+<div class="page">
+<div class="kicker" id="s3">3. Detecting anomalies in the timeline</div>
+<h2>Over 23 months, three patches stand out</h2>
+<p>A high rate can be luck, especially with a few hundred reviews. So I used a strict rule: a patch is a <strong>spike</strong> only if the lower limit of its 95% Wilson confidence interval (the likely range of its true rate) is above the Core baseline.</p>
+<figure><img src="figures/report_time_series.png" alt="Core negative review rate by patch with three spikes"></figure>
+<div class="callout"><b class="label">Chart takeaway</b><p>The rate moves a lot between patches, but only 10.55, 11.75 and 11.95 are clearly above the 17.5% baseline. With 27 patches tested, about one spike could still appear by chance.</p></div>
+<table>
+<thead><tr><th>Spike patch</th><th>Negative Review Rate (%)</th><th>95% interval (%)</th><th>Labels</th></tr></thead>
+<tbody>
+<tr><td><strong>10.55</strong> (July 2025)</td><td>23.3</td><td>18.3 - 29.1</td><td>rebalance, monetization, bug fix</td></tr>
+<tr><td><strong>11.75</strong> (September 2026)</td><td>23.7</td><td>18.6 - 29.6</td><td>rebalance, monetization, bug fix</td></tr>
+<tr><td><strong>11.95</strong> (November 2026)</td><td>26.8</td><td>20.9 - 33.7</td><td>new mode, monetization</td></tr>
+</tbody>
+</table>
+<h3>Before modeling: can the labels be separated?</h3>
+<p>If two labels almost always appear together, a model cannot tell them apart. VIF (variance inflation factor) measures this overlap. A value near 1 means little overlap; above 5 is a problem.</p>
+<table>
+<thead><tr><th>Variable</th><th>VIF</th><th>Prevalence (% of reviews)</th><th>Patches with the label</th></tr></thead>
+<tbody>
+<tr><td>Champion rebalance</td><td>1.53</td><td>84.6</td><td>23 of 27</td></tr>
+<tr><td>New game mode</td><td>1.22</td><td>57.1</td><td>15 of 27</td></tr>
+<tr><td>Monetization offer</td><td>1.11</td><td>47.3</td><td>13 of 27</td></tr>
+<tr><td>Major bug fix</td><td>1.28</td><td>53.3</td><td>14 of 27</td></tr>
+<tr><td>Android (control)</td><td>1.05</td><td>95.9</td><td>-</td></tr>
+<tr><td>No app version (control)</td><td>1.01</td><td>14.0</td><td>-</td></tr>
+</tbody>
+</table>
+<p class="next">The highest VIF is 1.53, so all variables can stay. The spike patches share some labels. Is that a real pattern?</p>
+</div>
+
+<div class="page">
+<div class="kicker" id="s4">4. Testing the hypothesis</div>
+<h2>Do update categories drive the bad reviews?</h2>
+<p>I fitted a logistic regression (<code>statsmodels.Logit</code>) on the 9,252 reviews. It estimates how each label changes the odds that a review is negative, with controls for platform and missing version. Reviews of the same patch are not independent, so the standard errors are clustered by patch (<code>cov_type="cluster"</code> by <code>content_patch</code>). An <strong>odds ratio (OR)</strong> of 1.0 means no effect.</p>
+<figure><img src="figures/report_forest_plot.png" alt="Forest plot of odds ratios"></figure>
+<div class="callout"><b class="label">Chart takeaway</b><p>Every interval crosses 1.0, both in the main model and with Core reviews only. No update category has a statistically significant effect on negative reviews. When I also add a time trend (next page), all four categories stay non-significant.</p></div>
+<table>
+<thead><tr><th>Variable (main model)</th><th>Odds ratio</th><th>95% interval</th><th>p-value</th></tr></thead>
+<tbody>
+<tr><td>Champion rebalance</td><td>1.08</td><td>0.73 - 1.60</td><td>0.67</td></tr>
+<tr><td>New game mode</td><td>0.94</td><td>0.78 - 1.13</td><td>0.48</td></tr>
+<tr><td>Monetization offer</td><td>0.97</td><td>0.82 - 1.15</td><td>0.71</td></tr>
+<tr><td>Major bug fix</td><td>0.94</td><td>0.81 - 1.10</td><td>0.42</td></tr>
+<tr><td>Control: Android (vs. iOS)</td><td>0.27</td><td>0.19 - 0.37</td><td>&lt; 0.001</td></tr>
+<tr><td>Control: no app version</td><td>5.00</td><td>4.31 - 5.79</td><td>&lt; 0.001</td></tr>
+</tbody>
+</table>
+<div class="question">The plot twist: I found no evidence that the generic update category drives negative review spikes. The spikes belong to specific patches.</div>
+<p><strong>This is not proof of no effect.</strong> With only 27 patches the test is weak. For rebalances, anything from 27% lower to 60% higher odds is still possible. Patches do differ from each other more than chance explains (Core, p &lt; 0.001); the four labels just do not explain those differences.</p>
+</div>
+
+<div class="page">
+<div class="kicker">4. Testing the hypothesis, continued</div>
+<h2>A second discovery: negative reviews slowly became more likely</h2>
+<div class="cards">
+  <div class="card hot"><b>1.016</b><span>odds ratio per patch (95% interval 1.004 - 1.029)</span></div>
+  <div class="card"><b>0.012</b><span>p-value of the time trend</span></div>
+  <div class="card"><b>+1.6%</b><span>change in the odds of a negative review with each patch</span></div>
+  <div class="card"><b>&asymp; +53%</b><span>compound increase over the 26 patch intervals, Jan 2025 to Nov 2026 (1.0164<sup>26</sup>); likely range +11% to +110%</span></div>
+</div>
+<h3>Why I added this check</h3>
+<p>In the exploratory analysis, negativity rose over time. At the same time, rebalances (correlation with patch order r = -0.50) and bug fixes (r = -0.41) were more common in earlier patches. A general drift over time could therefore hide a category effect, or create a false one.</p>
+<h3>How I estimated it</h3>
+<p>I added <code>patch_order</code>, a number from 1 to 27 in order of patch start date, to the same clustered regression. The odds ratio is the exponential of its coefficient: exp(β) = 1.016. The category results stayed non-significant.</p>
+<h3>Does it hold up?</h3>
+<table>
+<thead><tr><th>Version of the model</th><th>OR per patch</th><th>p-value</th></tr></thead>
+<tbody>
+<tr class="hot"><td>All 9,252 reviews, with controls</td><td>1.016</td><td>0.012</td></tr>
+<tr><td>Core reviews only</td><td>1.018</td><td>0.009</td></tr>
+<tr><td>Core reviews without patch 11.95</td><td>1.016</td><td>0.015</td></tr>
+</tbody>
+</table>
+<div class="story"><p><strong>What this table shows, and what it does not</strong></p>
+<ul>
+<li><strong>The drift is robust.</strong> The upward trend stays about the same with Core reviews only and without the 11.95 spike, so it is not caused by iOS reviews, by reviews with no version, or by one bad patch.</li>
+<li><strong>It is a slow drift, not a jump.</strong> About +1.6% in the odds of a negative review per patch. These are odds, not percentage points, and the model assumes a steady, straight-line change.</li>
+<li><strong>It does not prove player fatigue on its own.</strong> The mix of people who write reviews may have changed, Google Play shows the date of the last edit, and I added this check after seeing the data. Retention and support data would be needed to confirm the cause.</li>
+</ul></div>
+<p class="next">Categories do not explain the three spikes. If anything can, it is the review text.</p>
+</div>
+
+<div class="page">
+<div class="kicker" id="s5">5. Opening the black box</div>
+<h2>What did players write inside the spikes?</h2>
+<p>I applied TF-IDF (a score for phrases that are typical in some texts) to the negative Core reviews with at least 3 words: 54 in 10.55, 54 in 11.75 and 45 in 11.95. The samples are small, so the terms are leads, not proven causes.</p>
+<figure><img src="figures/report_tfidf_terms.png" alt="Top TF-IDF terms per spike patch"></figure>
+<div class="callout"><b class="label">Chart takeaway</b><p>10.55 and 11.75 are led by general phrases such as "spend money" and "pay win". 11.95 is different: "live arena", "grim forest" and "mercurial set" point to one concrete topic. <strong>How to read it:</strong> the bar length is the mean TF-IDF score (how distinctive a phrase is in that patch's reviews), and the number beside each bar is the exact count of reviews that contain the phrase.</p></div>
+<figure><img src="figures/report_themes.png" alt="Theme prevalence per spike patch"></figure>
+<div class="callout"><b class="label">Chart takeaway</b><p>Spending complaints appear in about half or more of the negative reviews in all three spikes. In 11.95, spending reaches 56% (25 reviews) even though "spend money" is not among its top phrases: players used varied wording, such as "big spenders", "money grab" and "spend thousands", so no single phrase repeats enough to rank high. Login or account access problems appear only in 11.75 (4 of 54). Nerf, Mercurial or Grim Forest mentions stand out in 11.95 (9 of 45). I chose these themes after reading the reviews and did not compare them with normal patches, so this describes the text and is not a test.</p></div>
+<p class="next">One spike has a trail to follow. When did players learn about this change?</p>
+</div>
+
+<div class="page">
+<div class="kicker">5. Opening the black box, continued</div>
+<h2>The 11.95 case: a gear nerf announced mid-window</h2>
+<p>A <strong>nerf</strong> is a change that makes something weaker. Mercurial is a gear set connected to the Grim Forest game mode. Several 11.95 reviewers say they invested a lot in it, and that it helped low spenders compete in the arena.</p>
+<table>
+<thead><tr><th>Date</th><th>Event</th></tr></thead>
+<tbody>
+<tr><td>31 Aug 2026</td><td>Plarium announces a first Mercurial change for update 11.75: Provoke effects now pass through its Total Guard protection [1]</td></tr>
+<tr class="hot"><td><strong>19 Nov, 10:30 UTC</strong></td><td>Plarium's official X account announces a <strong>second Mercurial adjustment</strong>, for the December update: the 9-piece bonus will no longer refresh Total Guard stacks at the start of the champion's turn [2]</td></tr>
+<tr class="hot"><td><strong>19 Nov, 11:55 UTC</strong></td><td><strong>85 minutes later:</strong> the first 1-star review in the 11.95 window about this change</td></tr>
+<tr><td>27 Nov 2026</td><td>Plarium's news digest refers to "upcoming Mercurial changes" [3]</td></tr>
+</tbody>
+</table>
+<div class="cards">
+  <div class="card hot"><b>9 of 45</b><span>negative 11.95 reviews mention a nerf, Mercurial or Grim Forest</span></div>
+  <div class="card hot"><b>26.8%</b><span>11.95 Core negative review rate: a spike</span></div>
+  <div class="card"><b>22.9%</b><span>the rate without those 9 reviews: no longer passes the spike rule</span></div>
+  <div class="card"><b>17.5%</b><span>Core baseline</span></div>
+</div>
+<div class="story"><p><strong>How far this goes.</strong> The 22.9% figure is an illustration only, because I removed reviews based on their content. The nerf is a likely part of the spike, not all of it. The change is not part of the 11.95 patch: I did not find it in the 11.95 patch notes (fan archive copy), so I kept the original label (no rebalance), which I set without looking at reviews. I found no official change to Grim Forest itself; that link comes from the players.</p></div>
+<h3>The other two spikes: long-running complaints</h3>
+<table>
+<thead><tr><th>Patch</th><th>Main themes in the negative reviews</th><th>Patch-specific trigger</th></tr></thead>
+<tbody>
+<tr><td><strong>10.55</strong></td><td>Spending (31 of 54 reviews); a company that does not listen to players</td><td>None identified (chronic complaints)</td></tr>
+<tr><td><strong>11.75</strong></td><td>Spending (27 of 54); pop-ups or ads (9); login or account access problems (4)</td><td>None identified (chronic complaints)</td></tr>
+</tbody>
+</table>
+<p>These two patches read like chronic problems with monetization and pop-ups, plus some login problems in 11.75. I did not compare their themes with normal patches, so I cannot say what made these two weeks worse.</p>
+</div>
+
+<div class="page">
+<div class="kicker" id="s6">6. Recommendations and limitations</div>
+<h2>Business &amp; Product Recommendations</h2>
+<p>Public app-store reviews only reflect the players who choose to write, so these findings are directional, not a direct measure of retention or revenue. The following table combines post-patch review rates with player feedback and points to four concrete actions for Product and LiveOps teams.</p>
+<table class="recs">
+<thead><tr><th style="width:4%">#</th><th style="width:50%">Recommendation</th><th style="width:27%">Why it may matter</th><th style="width:19%">Evidence &amp; confidence</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><strong>Monitor post-patch and post-announcement sentiment against the 17.5% Core baseline.</strong> Track 1-2 star review rates in the first days after every update, and right after balance announcements on social channels, rather than assuming any update category is low-risk.</td><td>Unexpected player friction is caught early, before frustration leads to uninstalls.</td><td>Model 1<br><em>Medium</em></td></tr>
+<tr><td>2</td><td><strong>Diagnose the +1.6% per-patch upward drift with internal retention and support data.</strong> Cross-reference the gradual rise in negative reviews with internal retention cohorts (veteran vs. new players) and customer support tickets to understand where satisfaction is eroding.</td><td>It separates changes in who writes reviews from real declines in long-term retention.</td><td>Time-trend check<br><em>Medium</em></td></tr>
+<tr><td>3</td><td><strong>Test softer transitions for balance changes to gear players invested in.</strong> In 11.95, 9 of 45 negative reviews mentioned the Mercurial change, often from players who said they had invested heavily in it. If the team does not already do this, consider testing ways to ease these transitions, and track sentiment among low-spending competitive players after similar changes.</td><td>Players who feel their investment lost its value may play or spend less after balance updates.</td><td>11.95 review text (9 of 45)<br><em>Low</em></td></tr>
+<tr><td>4</td><td><strong>Check the login and account-access issues reported in 11.75.</strong> 4 of 54 negative reviews described problems logging in (for example with a Google account). This is a small sample, but if support tickets confirm it, it is a low-cost fix with a clear benefit.</td><td>A player who cannot log in cannot play at all.</td><td>11.75 review text (4 of 54)<br><em>Low</em></td></tr>
+</tbody>
+</table>
+<h3>Limitations</h3>
+<ul>
+<li>Reviewers are not all players.</li>
+<li>With 27 patches, small effects of update categories cannot be detected.</li>
+<li>Rebalance appears in 23 of 27 patches. The other 4 are event patches, so the two cannot be separated.</li>
+<li>Text samples are small (45 to 54 reviews per spike).</li>
+<li>iOS data covers only the most recent 500 reviews. The Core results describe Android only.</li>
+<li>Labels cover patch notes only. Changes announced outside them, like the November Mercurial post, are not labeled.</li>
+<li>The 11.95 window has only 12 days of data.</li>
+<li>Google Play times were saved in my local time (Israel), and App Store times in UTC. A few reviews written close to midnight may fall on the next day.</li>
+<li>Some patch summaries come from a fan archive that copies the official notes.</li>
+<li>Version numbers are shortened to two parts, so releases 10.60.5 and 10.70.2 are merged with 10.60 and 10.70.</li>
+</ul>
+<section>
+<h3>Sources</h3>
+<ol>
+<li>Plarium forum, <a href="https://forum.plarium.com/raid-shadow-legends/843_news/43788_update-highlights-11-75/">Update Highlights 11.75</a>.</li>
+<li>RAID: Shadow Legends official account on X, <a href="https://x.com/RaidRPG/status/2123363251765334396">post of 19 November 2026, 10:30 UTC</a>.</li>
+<li>Plarium forum, <a href="https://forum.plarium.com/raid-shadow-legends/843_news/43868_raid-digest--27-11-26/">RAID Digest (27.11.26)</a>.</li>
+</ol>
+</section>
+</div>
+
+</body>
+</html>
