@@ -37,14 +37,14 @@ clear recommendations for the team.
 ## Project phases
 
 ### 1. Data ingestion
-Two tables are needed:
+Two tables:
 
 | Table | Source | Main fields |
 |---|---|---|
-| `Table_Reviews` | `google-play-scraper`, `app-store-scraper` | `date`, `stars` (1-5), `text`, `version`, `platform` (iOS / Android) |
-| `Patch_Notes` | Official patch notes | `date_of_launch`, `champions_rebalance`, `new_game_mode`, `monetization_offer`, `bug_fixes` |
+| Reviews | `google-play-scraper` (Google Play), Apple's public RSS review feed (App Store) | `review_id`, `date`, `stars` (1-5), `text`, `version`, `platform` (+ `title` on iOS) |
+| `data/raw/patch_notes.csv` | Official patch notes, and a fan archive that copies them | `version`, `content_patch`, `date_of_launch`, `first_review_date`, `is_rebalance`, `is_new_mode`, `is_monetization`, `is_bugfix`, `notes` |
 
-`Patch_Notes` categories (full rules in [`docs/labeling_rubric.md`](docs/labeling_rubric.md)):
+Patch categories (full rules in [`docs/labeling_rubric.md`](docs/labeling_rubric.md)):
 - **Champion rebalance:** nerfs or buffs of champions.
 - **New game mode:** new bosses, new towers, PvP modes.
 - **Monetization offer:** new battle passes, fragment events, store changes.
@@ -125,19 +125,22 @@ Two complementary models:
    `is_date_joined` (reviews with no version, matched by date, which are much more
    negative). Two sensitivity checks: (a) add a linear time trend (`patch_order`),
    (b) Core reviews only.
-2. **Topic modeling / NLP** (TF-IDF with bigrams and trigrams): applied only to
-   negative reviews with at least 3 words in the versions with spikes, to find the
-   specific root causes
-   (for example "champion nerfed" or "login errors"). TF-IDF was chosen over BERTopic
+2. **Text analysis** (TF-IDF with bigrams and trigrams): applied only to negative
+   **Core** reviews with at least 3 words in the three spike patches, to look for the
+   likely cause of each spike. A keyword theme count (spending, pop-ups, login / account
+   access, nerf / Mercurial) supports it. The samples are small (45-54 reviews per
+   spike), so the terms are leads, not proven causes. TF-IDF was chosen over BERTopic
    because it is lighter, transparent, and easy to explain.
 
 ### 6. Data visualization and storytelling
 A story-style report ([`reports/final_report.pdf`](reports/final_report.pdf), source
 `reports/final_report.html` + `report.css`, printed with Google Chrome) with:
 - **Time series:** Core negative review rate with the three spike patches.
-- **Forest plot of odds ratios:** the four update types in three versions of Model 1.
+- **Forest plot of odds ratios:** the four update types, main model vs. Core only.
 - **TF-IDF terms and theme heatmap:** main complaints in each spike patch.
 - **A "Chart takeaway" box** under every chart.
+
+Notebook 06 prints the PDF with Google Chrome (the path in the notebook is the macOS one).
 
 ## Data availability
 
@@ -159,8 +162,8 @@ gives a different sample and slightly different numbers than in the report.
 ```
 RAID_Shadow_Legends/
 ├── data/
-│   ├── raw/            # scraped reviews and patch notes (as downloaded)
-│   └── processed/      # cleaned and joined tables
+│   ├── raw/            # patch labels (review files not published, see above)
+│   └── processed/      # summary tables (review tables not published)
 ├── docs/
 │   ├── labeling_rubric.md     # rules to label patch notes
 │   └── patch_notes_summary.md # patch summaries and content_patch grouping

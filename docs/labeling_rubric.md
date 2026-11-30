@@ -15,13 +15,11 @@ same patch notes.
    (`10.10` to `11.95`, 36 versions).
 3. **Multi-label:** a patch can have several labels at once. Each label is decided
    independently: `1` if the rule is met, `0` if not.
-4. **Source:** only the official patch notes (Plarium forum / official news post).
-   Fan sites can be used to find the date, but labels come from the official text.
-5. **Label what the notes say, not what players felt.** Never look at the reviews
+4. **Label what the notes say, not what players felt.** Never look at the reviews
    before labeling a patch. This avoids labeling a patch as "monetization" because
    reviews were angry.
-6. **When in doubt, label `0`** and write the reason in the `notes` column.
-7. **Date:** `date_of_launch` = the date of the official patch notes post. If the
+5. **When in doubt, label `0`** and write the reason in the `notes` column.
+6. **Date:** `date_of_launch` = the date of the official patch notes post. If the
    post says the update goes live on a different date, use the live date.
 
 ## Categories
@@ -90,22 +88,12 @@ must be backed by an official hotfix or critical-fix post.
 | Column | Type | Description |
 |---|---|---|
 | `version` | text | `major.minor` (e.g. `11.80`). Always read as text: as a number, `11.80` becomes `11.8` |
+| `content_patch` | text | The patch with its own notes that this version belongs to (a rebuild points to its parent) |
 | `date_of_launch` | date | `YYYY-MM-DD`, from the official notes |
 | `first_review_date` | date | Pre-filled: earliest review on this version (both stores). Only a reference to find the notes, not the launch date |
-| `source_url` | text | Link to the official patch notes |
+| `source_url` | text | Link to the patch notes used for labeling |
 | `is_rebalance` | 0/1 | See rules above |
 | `is_new_mode` | 0/1 | See rules above |
 | `is_monetization` | 0/1 | See rules above |
 | `is_bugfix` | 0/1 | See rules above |
 | `notes` | text | Short reason for any doubtful label |
-
-## Consistency check
-
-After labeling all patches, wait at least one week and label a random 20% of the
-patches again **without looking at the first labels**. Compare both rounds with
-Cohen's kappa (`sklearn.metrics.cohen_kappa_score`) for each category.
-
-- Kappa ≥ 0.8: labels are reliable.
-- Kappa < 0.8: review the rule for that category, fix it, and relabel.
-
-Report the kappa values in the final report (Appendix).

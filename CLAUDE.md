@@ -41,7 +41,7 @@ Full plan: `README.md`. Labeling rules: `docs/labeling_rubric.md`.
    (9 store versions are rebuilds of a parent patch). Fallback for reviews with no
    version: date-range join (the patch that was live on the review date).
 5. Post-patch window: starts at `min(date_of_launch, first_review_date)` and ends at
-   day +14 or at the next patch, whichever comes first.
+   day +14, at the next patch or at the last day of data, whichever comes first.
 6. **Edited reviews:** reviews dated more than 60 days after their version first
    appeared are only counted in Phase 2 (audit metric). They are not flagged or
    dropped; the day 0-14 window excludes them.
@@ -58,7 +58,7 @@ Full plan: `README.md`. Labeling rules: `docs/labeling_rubric.md`.
 10. Model 1: `statsmodels.Logit`, **standard errors clustered by `content_patch`**
     (`cov_type="cluster"`), **no class weighting**. Report odds ratios with 95% CIs.
 11. Drop `is_bugfix` from the model if its VIF > 5 (VIF computed with a constant).
-12. Model 2: TF-IDF with bigrams/trigrams, only on negative reviews of spike versions,
+12. Model 2: TF-IDF with bigrams/trigrams, only on negative **Core** reviews of spike versions,
     and only on reviews with **at least 3 words**. BERTopic is not used.
 
 ## Baseline and spike definition (locked)
@@ -80,7 +80,7 @@ Full plan: `README.md`. Labeling rules: `docs/labeling_rubric.md`.
 RAID_Shadow_Legends/
 ├── data/raw/          # scraped data, never edited
 ├── data/processed/    # cleaned and joined tables
-├── docs/              # labeling_rubric.md
+├── docs/              # labeling_rubric.md, patch_notes_summary.md
 ├── notebooks/         # one notebook per phase
 ├── reports/           # final PDF report and figures
 ├── README.md
