@@ -1,4 +1,4 @@
-# RAID: Shadow Legends - Which Updates Make Players Angry?
+# RAID: Shadow Legends - Player Response to Game Updates (2025-2026)
 
 > **Main question:** Which types of RAID updates (champion rebalances, new game modes,
 > monetization offers, bug fixes) cause spikes in negative reviews, and what should
